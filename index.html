@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #354373;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo img {
+            max-height: 80px;
+        }
+        .page-title {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #354373;
+        }
+        .main-content {
+            display: flex;
+            gap: 20px;
+        }
+        .categories {
+            width: 250px;
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .category {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .category:hover {
+            background-color: #f0f0f0;
+        }
+        .category.active {
+            background-color: #e0e0e0;
+            font-weight: bold;
+        }
+        .category img {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+        }
+        .subcategories {
+            flex: 1;
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .subcategory {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .subcategory-name {
+            flex: 1;
+        }
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+        }
+        .quantity-selector button {
+            width: 30px;
+            height: 30px;
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quantity-selector input {
+            width: 50px;
+            height: 30px;
+            text-align: center;
+            margin: 0 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .summary-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 20px;
+        }
+        .summary-box {
+            flex: 1;
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .summary-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #354373;
+            font-weight: bold;
+        }
+        .total-load-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #354373;
+        }
+        .running-load-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .running-load-option {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .running-load-option:hover {
+            background-color: #f0f0f0;
+        }
+        .running-load-option.selected {
+            background-color: #354373;
+            color: white;
+            border-color: #3498db;
+        }
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .btn-next {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-next:hover {
+            background-color: #354373;
+        }
+        .btn-reset {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .btn-reset:hover {
+            background-color: #c0392b;
+        }
+        .page-2 {
+            display: none;
+        }
+        .backup-time-selector {
+            margin-bottom: 20px;
+        }
+        .backup-time-selector input {
+            width: 100%;
+        }
+        .result-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .recommended-product {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+        .product-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .product-specs {
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .btn-back {
+            background-color: #95a5a6;
+            color: white;
+            margin-top: 20px;
+        }
+        .btn-back:hover {
+            background-color: #7f8c8d;
+        }
+        .slider-container {
+            width: 100%;
+            margin: 20px 0;
+        }
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+        }
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+        }
+        .slider-value {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1 -->
+        <div class="page-1">
+            <div class="logo">
+                <!-- Replace with your actual logo -->
+                <img width="300" src="https://ignacore.com/wp-content/uploads/2025/06/IGNACORE-Logo-scaled-2048x280.png" alt="Company Logo">
+                <h2>Define Load Requirement</h2>
+            </div>
+
+            <div class="main-content">
+                <div class="categories" id="categories">
+                    <!-- Categories will be populated by JavaScript -->
+                </div>
+
+                <div class="subcategories" id="subcategories">
+                    <p>Please select a category For Calculate Load</p>
+                </div>
+            </div>
+
+            <div class="summary-section">
+                <div class="summary-box">
+                    <div class="summary-title">Total Load</div>
+                    <div class="total-load-value" id="total-load">0W</div>
+                </div>
+
+                <div class="summary-box">
+                    <div class="summary-title">Average Running Load (%)*</div>
+                    <div class="running-load-options" id="running-load-options">
+                        <div class="running-load-option" data-percentage="25">25%</div>
+                        <div class="running-load-option" data-percentage="50">50%</div>
+                        <div class="running-load-option" data-percentage="75">75%</div>
+                        <div class="running-load-option selected" data-percentage="100">100%</div>
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <div class="button-group">
+                        <button class="btn btn-reset" id="reset-btn">Reset</button>
+                        <button class="btn btn-next" id="next-btn">Next</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 2 -->
+        <div class="page-2">
+            <div class="logo">
+                <!-- Replace with your actual logo -->
+                <img width="200" src="https://ignacore.com/wp-content/uploads/2025/06/IGNACORE-Logo-scaled-2048x280.png" alt="Company Logo">
+                <h2>Define your backup requirement</h2>
+            </div>
+
+            <div class="backup-time-selector">
+                <div class="slider-container">
+                    <label for="backup-time">Select Backup Time (hours):</label>
+                    <input type="range" min="0.5" max="10" step="0.5" value="1" class="slider" id="backup-time">
+                    <div class="slider-value" id="backup-time-value">1 hour</div>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h3>Power Requirements</h3>
+                <p>Total Load: <span id="display-total-load">0W</span></p>
+                <p>Running Load: <span id="display-running-load">100%</span> (<span id="display-running-watts">0W</span>)</p>
+                <p>Backup Time: <span id="display-backup-time">1 hour</span></p>
+                <p>Required Battery Capacity: <span id="required-capacity">0 Wh</span></p>
+
+                <div class="recommended-product" id="recommended-product">
+                    <p>Please select backup time to see recommended products</p>
+                </div>
+            </div>
+
+            <button class="btn btn-back" id="back-btn">Back</button>
+            <!-- <button class="btn btn-next" id="next-btn-2">Next</button> -->
+        </div>
+    </div>
+
+    <script>
+        // Data structure for categories and subcategories
+        const categoriesData = [
+            {
+                name: "Fans and coolers (300W)",
+                icon: "fan_7868220.svg",
+                subcategories: [
+                    { name: "Ceiling Fan", wattage: 75 },
+                    { name: "Room Cooler", wattage: 250 },
+                    { name: "Table Fan", wattage: 50 }
+                ]
+            },
+            {
+                name: "Laptops and Computers",
+                icon: "laptop_22935.svg",
+                subcategories: [
+                    { name: "Laptop", wattage: 100 }
+                ]
+            },
+            {
+                name: "Lights (130W)",
+                icon: "illumination_1758460.svg",
+                subcategories: [
+                    { name: "LED Bulb", wattage: 5 },
+                    { name: "CFL Light", wattage: 15 },
+                    { name: "CFL Heavy", wattage: 30 },
+                    { name: "Light Bulb (Incandescent)", wattage: 40 },
+                    { name: "Light Bulb (Incandescent)", wattage: 100 },
+                    { name: "LED Bulb", wattage: 9 },
+                    { name: "Tubelight", wattage: 20 },
+                    { name: "Tubelight", wattage: 40 },
+                    { name: "Light Bulb (Incandescent)", wattage: 60 }
+                ]
+            },
+            {
+                name: "Home Appliances",
+                icon: "smart-appliance_18980158.svg",
+                subcategories: [
+                    { name: "Juicer Mixer Grinder", wattage: 800 },
+                    { name: "Refrigerator (upto 200L)", wattage: 300 },
+                    { name: "Microwave Oven", wattage: 1400 },
+                    { name: "Washing Machine", wattage: 1000 },
+                    { name: "Room Heater", wattage: 2200 },
+                    { name: "Toaster", wattage: 800 },
+                    { name: "Refrigerator (upto 500L)", wattage: 500 },
+                    { name: "Vacuum Cleaner", wattage: 1400 },
+                    { name: "Geyser/Water Heater", wattage: 2200 }
+                ]
+            },
+            {
+                name: "TV & other entertainment",
+                icon: "television_3159461.svg",
+                subcategories: [
+                    { name: "Television LED (upto 40\")", wattage: 60 },
+                    { name: "Television Plasma", wattage: 250 },
+                    { name: "Music System", wattage: 300 },
+                    { name: "Set Top Box (DTH)", wattage: 50 },
+                    { name: "Television CRT (upto 21\")", wattage: 100 },
+                    { name: "Gaming Console", wattage: 200 }
+                ]
+            },
+            {
+                name: "ACs (11200W)",
+                icon: "air-conditioner_18788351.svg",
+                subcategories: [
+                    { name: "Air Conditioner (1 Ton, 3 star)", wattage: 1200 },
+                    { name: "Air Conditioner (2 Ton, 3 star)", wattage: 2300 },
+                    { name: "Air Conditioner (1.5 Ton, Inverter)", wattage: 1600 },
+                    { name: "Air Conditioner (1.5 Ton, 3 star)", wattage: 1700 },
+                    { name: "Air Conditioner (1 Ton, Inverter)", wattage: 1100 },
+                    { name: "Air Conditioner (2 Ton, Inverter)", wattage: 2100 }
+                ]
+            },
+            {
+                name: "Others",
+                icon: "process_5978386.svg",
+                subcategories: [
+                    { name: "Photo Copier", wattage: 2000 },
+                    { name: "Petrol Filling Machine", wattage: 1500 },
+                    { name: "Surveillance System", wattage: 100 },
+                    { name: "Office Printer/Scanner", wattage: 2000 },
+                    { name: "Projector", wattage: 600 }
+                ]
+            },
+            {
+                name: "Motors",
+                icon: "generator_4879745.svg",
+                subcategories: [
+                    { name: "Water Pump (0.5 HP)", wattage: 400 },
+                    { name: "Water Pump (1 HP)", wattage: 800 }
+                ]
+            }
+        ];
+
+        // Sample product database (replace with your actual products)
+        const productDatabase = [
+            { name: "Battery Backup System 1000Wh", capacity: 1000, link: "#" },
+            { name: "Battery Backup System 2000Wh", capacity: 2000, link: "#" },
+            { name: "Battery Backup System 5000Wh", capacity: 5000, link: "#" },
+            { name: "Battery Backup System 10000Wh", capacity: 10000, link: "#" },
+            { name: "Battery Backup System 15000Wh", capacity: 15000, link: "#" },
+            { name: "Battery Backup System 20000Wh", capacity: 20000, link: "#" }
+        ];
+
+        // Global variables
+        let selectedCategoryIndex = -1;
+        let selectedDevices = {};
+        let totalLoad = 0;
+        let runningLoadPercentage = 100;
+
+        // DOM elements
+        const categoriesContainer = document.getElementById('categories');
+        const subcategoriesContainer = document.getElementById('subcategories');
+        const totalLoadElement = document.getElementById('total-load');
+        const runningLoadOptions = document.getElementById('running-load-options');
+        const resetBtn = document.getElementById('reset-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const page1 = document.querySelector('.page-1');
+        const page2 = document.querySelector('.page-2');
+        const backupTimeSlider = document.getElementById('backup-time');
+        const backupTimeValue = document.getElementById('backup-time-value');
+        const displayTotalLoad = document.getElementById('display-total-load');
+        const displayRunningLoad = document.getElementById('display-running-load');
+        const displayRunningWatts = document.getElementById('display-running-watts');
+        const displayBackupTime = document.getElementById('display-backup-time');
+        const requiredCapacity = document.getElementById('required-capacity');
+        const recommendedProduct = document.getElementById('recommended-product');
+        const backBtn = document.getElementById('back-btn');
+        const nextBtn2 = document.getElementById('next-btn-2');
+
+        // Initialize the app
+        function init() {
+            renderCategories();
+            setupEventListeners();
+            updateTotalLoad();
+            
+            // Set default running load percentage
+            document.querySelector('.running-load-option[data-percentage="100"]').classList.add('selected');
+        }
+
+        // Render categories list
+        function renderCategories() {
+            categoriesContainer.innerHTML = '';
+            
+            categoriesData.forEach((category, index) => {
+                const categoryElement = document.createElement('div');
+                categoryElement.className = 'category';
+                categoryElement.innerHTML = `
+                    <img src="${category.icon}" alt="${category.name}">
+                    <span>${category.name}</span>
+                `;
+                
+                categoryElement.addEventListener('click', () => {
+                    selectCategory(index);
+                });
+                
+                categoriesContainer.appendChild(categoryElement);
+            });
+        }
+
+        // Select a category and show its subcategories
+        function selectCategory(index) {
+            // Remove active class from all categories
+            document.querySelectorAll('.category').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Add active class to selected category
+            document.querySelectorAll('.category')[index].classList.add('active');
+            
+            selectedCategoryIndex = index;
+            renderSubcategories();
+        }
+
+        // Render subcategories for the selected category
+        function renderSubcategories() {
+            if (selectedCategoryIndex === -1) {
+                subcategoriesContainer.innerHTML = '<p>Please select a category to view subcategories</p>';
+                return;
+            }
+            
+            const category = categoriesData[selectedCategoryIndex];
+            subcategoriesContainer.innerHTML = '';
+            
+            category.subcategories.forEach(subcategory => {
+                const subcategoryElement = document.createElement('div');
+                subcategoryElement.className = 'subcategory';
+                
+                // Generate a unique key for this subcategory
+                const key = `${category.name}-${subcategory.name}`;
+                
+                // Get the current quantity (or 0 if not selected yet)
+                const currentQuantity = selectedDevices[key] ? selectedDevices[key].quantity : 0;
+                
+                subcategoryElement.innerHTML = `
+                    <div class="subcategory-name">${subcategory.name} (${subcategory.wattage}W)</div>
+                    <div class="quantity-selector">
+                        <button class="decrease">-</button>
+                        <input type="number" min="0" value="${currentQuantity}">
+                        <button class="increase">+</button>
+                    </div>
+                `;
+                
+                // Add event listeners for quantity changes
+                const decreaseBtn = subcategoryElement.querySelector('.decrease');
+                const increaseBtn = subcategoryElement.querySelector('.increase');
+                const input = subcategoryElement.querySelector('input');
+                
+                decreaseBtn.addEventListener('click', () => {
+                    const newValue = Math.max(0, parseInt(input.value) - 1);
+                    input.value = newValue;
+                    updateDeviceQuantity(key, subcategory.name, subcategory.wattage, newValue);
+                });
+                
+                increaseBtn.addEventListener('click', () => {
+                    const newValue = parseInt(input.value) + 1;
+                    input.value = newValue;
+                    updateDeviceQuantity(key, subcategory.name, subcategory.wattage, newValue);
+                });
+                
+                input.addEventListener('change', () => {
+                    const newValue = Math.max(0, parseInt(input.value) || 0);
+                    input.value = newValue;
+                    updateDeviceQuantity(key, subcategory.name, subcategory.wattage, newValue);
+                });
+                
+                subcategoriesContainer.appendChild(subcategoryElement);
+            });
+        }
+
+        // Update device quantity in the selected devices object
+        function updateDeviceQuantity(key, name, wattage, quantity) {
+            if (quantity === 0) {
+                // Remove the device if quantity is 0
+                if (selectedDevices[key]) {
+                    delete selectedDevices[key];
+                }
+            } else {
+                // Update or add the device
+                selectedDevices[key] = {
+                    name: name,
+                    wattage: wattage,
+                    quantity: quantity
+                };
+            }
+            
+            updateTotalLoad();
+        }
+
+        // Calculate and update the total load
+        function updateTotalLoad() {
+            totalLoad = 0;
+            
+            for (const key in selectedDevices) {
+                const device = selectedDevices[key];
+                totalLoad += device.wattage * device.quantity;
+            }
+            
+            totalLoadElement.textContent = `${totalLoad}W`;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Running load percentage selection
+            runningLoadOptions.querySelectorAll('.running-load-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    runningLoadOptions.querySelectorAll('.running-load-option').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    
+                    option.classList.add('selected');
+                    runningLoadPercentage = parseInt(option.dataset.percentage);
+                    
+                    // Update running watts display if on page 2
+                    if (page2.style.display === 'block') {
+                        displayRunningLoad.textContent = `${runningLoadPercentage}%`;
+                        displayRunningWatts.textContent = `${Math.round(totalLoad * runningLoadPercentage / 100)}W`;
+                        updateBackupRequirements();
+                    }
+                });
+            });
+            
+            // Reset button
+            resetBtn.addEventListener('click', () => {
+                selectedDevices = {};
+                totalLoad = 0;
+                runningLoadPercentage = 100;
+                
+                // Reset UI
+                updateTotalLoad();
+                document.querySelectorAll('.running-load-option').forEach(el => {
+                    el.classList.remove('selected');
+                });
+                document.querySelector('.running-load-option[data-percentage="100"]').classList.add('selected');
+                
+                if (selectedCategoryIndex !== -1) {
+                    renderSubcategories();
+                }
+            });
+            
+            // Next button (page 1)
+            nextBtn.addEventListener('click', () => {
+                if (totalLoad === 0) {
+                    alert('Please add at least one device to calculate backup requirements');
+                    return;
+                }
+                
+                // Switch to page 2
+                page1.style.display = 'none';
+                page2.style.display = 'block';
+                
+                // Update page 2 display
+                displayTotalLoad.textContent = `${totalLoad}W`;
+                displayRunningLoad.textContent = `${runningLoadPercentage}%`;
+                displayRunningWatts.textContent = `${Math.round(totalLoad * runningLoadPercentage / 100)}W`;
+                
+                // Calculate and display initial backup requirements
+                updateBackupRequirements();
+            });
+            
+            // Backup time slider
+            backupTimeSlider.addEventListener('input', () => {
+                const value = parseFloat(backupTimeSlider.value);
+                backupTimeValue.textContent = `${value} ${value === 1 ? 'hour' : 'hours'}`;
+                displayBackupTime.textContent = `${value} ${value === 1 ? 'hour' : 'hours'}`;
+                
+                // Update backup requirements
+                updateBackupRequirements();
+            });
+            
+            // Back button (page 2)
+            backBtn.addEventListener('click', () => {
+                page2.style.display = 'none';
+                page1.style.display = 'block';
+            });
+            
+            // Next button (page 2)
+            nextBtn2.addEventListener('click', () => {
+                // Here you would typically proceed to the next step (e.g., checkout)
+                alert('Proceeding to the next step (this would typically take the user to checkout)');
+            });
+        }
+
+        // Update backup requirements based on current settings
+        function updateBackupRequirements() {
+            const backupTime = parseFloat(backupTimeSlider.value);
+            const runningWatts = totalLoad * runningLoadPercentage / 100;
+            const requiredWh = Math.ceil(runningWatts * backupTime);
+            
+            requiredCapacity.textContent = `${requiredWh} Wh`;
+            
+            // Find the recommended product
+            recommendProduct(requiredWh);
+        }
+
+        // Recommend a product based on required capacity
+        function recommendProduct(requiredWh) {
+            // Sort products by capacity to find the smallest one that meets requirements
+            const sortedProducts = [...productDatabase].sort((a, b) => a.capacity - b.capacity);
+            
+            let recommended = null;
+            for (const product of sortedProducts) {
+                if (product.capacity >= requiredWh) {
+                    recommended = product;
+                    break;
+                }
+            }
+            
+            // If no product meets the requirement, recommend the largest one
+            if (!recommended && sortedProducts.length > 0) {
+                recommended = sortedProducts[sortedProducts.length - 1];
+            }
+            
+            if (recommended) {
+                recommendedProduct.innerHTML = `
+                    <div class="product-name">Recommended Product: ${recommended.name}</div>
+                    <div class="product-specs">Capacity: ${recommended.capacity} Wh</div>
+                    <a href="${recommended.link}" class="product-link">View Product</a>
+                `;
+            } else {
+                recommendedProduct.innerHTML = '<p>No suitable product found in our database</p>';
+            }
+        }
+
+        // Initialize the app when the page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
